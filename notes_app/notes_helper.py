@@ -5,10 +5,11 @@
 # Copyright 2022 Datadog, Inc.
 import logging
 import time
-
+from ddtrace import tracer
 
 class NotesHelper:
 
+    @tracer.wrap(service="notes_helper")
     def long_running_process(self):
         time.sleep(.3)
         logging.info("Hello from the long running process")

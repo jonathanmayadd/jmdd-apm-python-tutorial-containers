@@ -9,6 +9,7 @@ from notes_app.database.sqllite_connection import SQLiteConnection
 from notes_app.database.postgres_connection import PostgresConnection
 import requests
 import os
+from ddtrace import tracer
 
 CALENDAR_HOST = os.getenv('CALENDAR_HOST', 'localhost')
 
@@ -38,7 +39,8 @@ class NotesLogic:
         if add_date:
             if add_date.lower() == "y":
                 try:
-                    self.nh.another_process()
+                    with tracer.trace(name="notes_helper", service="notes_helper", resource="another_process") as span:
+                        self.nh.another_process()
                     note_date = requests.get(f"http://{CALENDAR_HOST}:9090/calendar")
                     note_date = note_date.text
                     desc = desc + " with date " + note_date
